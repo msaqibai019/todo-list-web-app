@@ -42,6 +42,11 @@
   --accent-contrast: #ffffff;
   --accent-tint: rgba(29, 78, 216, 0.08);
 
+  /* Logo Gradient Tokens */
+  --logo-grad-start: #3b82f6;
+  --logo-grad-end: #1d4ed8;
+  --logo-shadow: rgba(29, 78, 216, 0.35);
+
   /* Segmented Filter Track */
   --filter-track-bg: #e2e8f0;
   --filter-active-bg: #1d4ed8;
@@ -109,6 +114,11 @@
   --accent-active: #3b82f6;
   --accent-contrast: #07111e;    /* 7.8:1 on #60a5fa */
   --accent-tint: rgba(96, 165, 250, 0.14);
+
+  /* Logo Gradient Tokens */
+  --logo-grad-start: #60a5fa;
+  --logo-grad-end: #2563eb;
+  --logo-shadow: rgba(96, 165, 250, 0.4);
 
   /* Segmented Filter Track */
   --filter-track-bg: #151c28;
@@ -267,7 +277,33 @@ body {
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: clamp(0.625rem, 1.5vw, 0.875rem);
+  min-width: 0;
+}
+
+.app-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(2.35rem, 2rem + 1vw, 2.75rem);
+  height: clamp(2.35rem, 2rem + 1vw, 2.75rem);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--logo-grad-start) 0%, var(--logo-grad-end) 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -2px var(--logo-shadow);
+  flex-shrink: 0;
+  transition: transform var(--transition-speed) var(--transition-fn),
+              box-shadow var(--transition-speed) var(--transition-fn);
+}
+
+.app-logo:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 18px -2px var(--logo-shadow);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
