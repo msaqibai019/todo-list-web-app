@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A fast, accessible, single-page to-do list web application.">
+  <title>My Tasks</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Inline theme initialization to prevent Flash of Unstyled / Wrong Theme -->
+  <script>
+    (function() {
+      const STORAGE_THEME_KEY = 'arch_tasks_theme';
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <h1 class="app-title">My Tasks</h1>
+        </div>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle-btn"
+          aria-label="Switch to dark theme"
+        >
+          <span class="theme-icon" aria-hidden="true" id="theme-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span class="theme-label" id="theme-label">Dark mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-container" id="main-content">
+      <!-- Storage Error Alert (Displayed if localStorage is disabled or full) -->
+      <div id="storage-error" class="storage-error" role="alert" hidden>
+        <strong>Notice:</strong> Browser storage is unavailable. Your changes will not be saved across reloads.
+      </div>
+
+      <!-- Add Task Form -->
+      <section class="add-task-section" aria-labelledby="add-task-heading">
+        <h2 id="add-task-heading" class="visually-hidden">Add a new task</h2>
+        <form id="add-task-form" class="add-task-form" novalidate>
+          <div class="input-group">
+            <label for="task-input" class="input-label">New task</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="task-input"
+                name="taskTitle"
+                class="task-input"
+                placeholder="What needs to be done?"
+                autocomplete="off"
+                maxlength="250"
+                aria-describedby="input-error"
+              >
+              <button type="submit" id="add-task-btn" class="btn btn-primary add-btn">
+                <svg class="btn-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Task</span>
+              </button>
+            </div>
+            <div id="input-error" class="input-error" role="alert" aria-live="assertive" hidden></div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filter Controls & Counter -->
+      <section class="toolbar-section" aria-label="Task controls and summary">
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Filter tasks">
+            <button
+              type="button"
+              class="filter-btn is-active"
+              data-filter="all"
+              aria-pressed="true"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="filter-btn"
+              data-filter="active"
+              aria-pressed="false"
+            >
+              Active
+            </button>
+            <button
+              type="button"
+              class="filter-btn"
+              data-filter="completed"
+              aria-pressed="false"
+            >
+              Completed
+            </button>
+          </div>
+
+          <div id="task-count" class="task-count" aria-live="polite">
+            0 tasks left
+          </div>
+        </div>
+      </section>
+
+      <!-- Task List Container -->
+      <section class="list-section" aria-label="Tasks list">
+        <ul id="task-list" class="task-list" role="list">
+          <!-- Populated dynamically via app.js -->
+        </ul>
+
+        <!-- Empty State Message -->
+        <div id="empty-state" class="empty-state" role="status">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <path d="m9 16 2 2 4-4"></path>
+            </svg>
+          </div>
+          <p class="empty-state-title" id="empty-state-text">Add your first task</p>
+          <p class="empty-state-subtext" id="empty-state-subtext">Stay organized and get things done.</p>
+        </div>
+      </section>
+
+      <!-- Feedback / Undo Region -->
+      <aside id="toast-region" class="toast-region" aria-label="Notification" hidden>
+        <div class="toast" id="undo-toast" role="status">
+          <span class="toast-message" id="toast-message">Task deleted</span>
+          <button type="button" id="undo-btn" class="toast-undo-btn">Undo</button>
+        </div>
+      </aside>
+
+      <!-- Accessible live region for polite screen reader announcements -->
+      <div id="sr-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
